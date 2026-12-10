@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:test_jaguar/protocols/hidraulico_ble/hydraulic_actuators.dart';
 import 'package:test_jaguar/protocols/hidraulico_ble/hydraulic_discharge_command.dart';
 import 'package:test_jaguar/protocols/hidraulico_ble/hydraulic_movement_command.dart';
+import 'package:test_jaguar/protocols/hidraulico_ble/hydraulic_protocol.dart';
 import 'package:test_jaguar/protocols/hidraulico_ble/hydraulic_pto.dart';
 import 'package:test_jaguar/presentation/controllers/simulator_controller.dart';
 import 'package:test_jaguar/presentation/state/simulator_view_state.dart';
@@ -158,6 +159,11 @@ class HydraulicView extends StatelessWidget {
                   _ErrorEcuField(
                     value: state.hidraulico.errorEcu,
                     onChanged: controller.setErrorEcu,
+                  ),
+                  const SizedBox(height: 12),
+                  _EcuDisconnectButton(
+                    disconnected: state.hidraulico.ecuDesconectada,
+                    onChanged: controller.setEcuDesconectada,
                   ),
                   const SizedBox(height: 12),
                   FilledButton.icon(
@@ -616,6 +622,55 @@ class _PtoRpmField extends StatelessWidget {
               ? 'Toma de fuerza encendida: el JSON envía rpm: $rpm'
               : 'Toma de fuerza no encendida: el JSON envía rpm: 0',
           style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
+    );
+  }
+}
+
+/// Interruptor de "balanza desconectada de la ECU". Es un estado y no un envío
+/// único: el JSON sale en cada tick, así que un `estBalanza` 6 suelto se
+/// pisaría en el envío siguiente. Mientras esté activo, todos los JSON salen
+/// con `estBalanza` 6.
+class _EcuDisconnectButton extends StatelessWidget {
+  const _EcuDisconnectButton({
+    required this.disconnected,
+    required this.onChanged,
+  });
+
+  final bool disconnected;
+  final ValueChanged<bool> onChanged;
+
+  static const Color _alertColor = Color(0xFFB3261E);
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        if (disconnected)
+          FilledButton.icon(
+            style: FilledButton.styleFrom(backgroundColor: _alertColor),
+            onPressed: () => onChanged(false),
+            icon: const Icon(Icons.link_rounded),
+            label: const Text('Reconectar balanza a la ECU'),
+          )
+        else
+          OutlinedButton.icon(
+            onPressed: () => onChanged(true),
+            icon: const Icon(Icons.link_off_rounded),
+            label: const Text('Desconectar balanza de la ECU'),
+          ),
+        const SizedBox(height: 4),
+        Text(
+          disconnected
+              ? 'Enviando estBalanza: ${HydraulicScaleState.ecuDesconectada} '
+                  '(balanza desconectada de la ECU)'
+              : 'estBalanza normal',
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: disconnected ? _alertColor : null,
+                fontWeight: disconnected ? FontWeight.w700 : null,
+              ),
         ),
       ],
     );

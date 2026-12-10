@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:test_jaguar/application/services/simulator_orchestrator.dart';
 import 'package:test_jaguar/application/use_cases/observe_simulator_status_use_case.dart';
 import 'package:test_jaguar/application/use_cases/send_guardar_event_use_case.dart';
+import 'package:test_jaguar/application/use_cases/set_ecu_desconectada_use_case.dart';
 import 'package:test_jaguar/application/use_cases/set_error_ecu_use_case.dart';
 import 'package:test_jaguar/application/use_cases/set_humidity_use_case.dart';
 import 'package:test_jaguar/application/use_cases/set_hydraulic_peso_use_case.dart';
@@ -70,6 +71,7 @@ class AppBootstrap {
       setTomaFuerzaUseCase: SetTomaFuerzaUseCase(orchestrator),
       setTomaFuerzaRpmUseCase: SetTomaFuerzaRpmUseCase(orchestrator),
       setErrorEcuUseCase: SetErrorEcuUseCase(orchestrator),
+      setEcuDesconectadaUseCase: SetEcuDesconectadaUseCase(orchestrator),
       sendGuardarEventUseCase: SendGuardarEventUseCase(orchestrator),
       setHydraulicPesoUseCase: SetHydraulicPesoUseCase(orchestrator),
       setSt567ScreenUseCase: SetSt567ScreenUseCase(orchestrator),

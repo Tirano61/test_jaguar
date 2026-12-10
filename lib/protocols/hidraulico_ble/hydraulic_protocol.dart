@@ -22,6 +22,13 @@ abstract final class HydraulicSaveEvent {
   static const String guardarDos = 'AT+GUARDARDOS';
 }
 
+/// Valores de `estBalanza` propios del modo Hidráulico BLE.
+abstract final class HydraulicScaleState {
+  /// La balanza perdió la comunicación con la ECU. Mientras el tester lo
+  /// simula, pisa el `estBalanza` que traiga la medición.
+  static const int ecuDesconectada = 6;
+}
+
 /// Lo que dejó pendiente un paso del reloj de actuadores.
 class HydraulicActuatorTick {
   const HydraulicActuatorTick({required this.logs, this.saveEvent});
@@ -76,6 +83,10 @@ class HydraulicProtocol implements SimulatorProtocol {
   int _tomaFuerzaRpm = HydraulicPtoRpm.defaultValue;
   String _errorEcu = '';
 
+  /// Simula que la balanza se desconectó de la ECU: el JSON sale con
+  /// `estBalanza` en [HydraulicScaleState.ecuDesconectada] hasta que se apague.
+  bool _ecuDesconectada = false;
+
   // --- Estado de la corrida: se descarta al salir del modo ---
   ScaleMeasurement _measurement = ScaleMeasurement.baseline;
 
@@ -106,6 +117,7 @@ class HydraulicProtocol implements SimulatorProtocol {
         tomaFuerza: _tomaFuerza,
         tomaFuerzaRpm: _tomaFuerzaRpm,
         errorEcu: _errorEcu,
+        ecuDesconectada: _ecuDesconectada,
         tubo: _tubo.state,
         tuboProgress: _tubo.progress,
         gillo: _guillotina.percent,
@@ -124,7 +136,7 @@ class HydraulicProtocol implements SimulatorProtocol {
       _guillotina.isMoving;
 
   /// Descarta la corrida en curso al salir del modo. La configuración
-  /// (`tomaFuerza`, `errorEcu`, rpm) se conserva a propósito: no es estado de
+  /// (`tomaFuerza`, `errorEcu`, rpm, ECU desconectada) se conserva a propósito: no es estado de
   /// una descarga, es cómo dejó configurada la caja el tester.
   void resetRunState() {
     _phase = HydraulicRunPhase.idle;
@@ -142,8 +154,15 @@ class HydraulicProtocol implements SimulatorProtocol {
   /// Medición vigente. Mientras la descarga baja el peso vive en
   /// [_currentDisplayedPeso] y no en [_measurement], que sólo se fija al
   /// pausar, finalizar o completar la corrida.
+  ///
+  /// Con la ECU desconectada simulada, `estBalanza` sale en
+  /// [HydraulicScaleState.ecuDesconectada]; se pisa a la salida y no en
+  /// [_measurement], así al reconectar vuelve el valor que había.
   ScaleMeasurement measurement({required double humidity}) {
-    final ScaleMeasurement base = _measurement.copyWith(humedad: humidity);
+    final ScaleMeasurement base = _measurement.copyWith(
+      humedad: humidity,
+      estBalanza: _ecuDesconectada ? HydraulicScaleState.ecuDesconectada : null,
+    );
     return _phase == HydraulicRunPhase.descargando
         ? base.copyWith(peso: _currentDisplayedPeso.round())
         : base;
@@ -291,6 +310,17 @@ class HydraulicProtocol implements SimulatorProtocol {
     }
     _errorEcu = value;
     return 'errorEcu configurado: "$_errorEcu"';
+  }
+
+  String? setEcuDesconectada(bool value) {
+    if (_ecuDesconectada == value) {
+      return null;
+    }
+    _ecuDesconectada = value;
+    return value
+        ? 'Balanza desconectada de la ECU: se envía estBalanza '
+            '${HydraulicScaleState.ecuDesconectada}'
+        : 'Balanza reconectada a la ECU: estBalanza vuelve a su valor normal';
   }
 
   // --- Comandos recibidos por characteristic write ---

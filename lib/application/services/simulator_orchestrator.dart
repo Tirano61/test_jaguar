@@ -173,6 +173,10 @@ class SimulatorOrchestrator {
   Future<void> setErrorEcu(String value) =>
       _applyHydraulicConfig(_hydraulic.setErrorEcu(value));
 
+  /// Simula que la balanza se desconectó de la ECU (`estBalanza` 6).
+  Future<void> setEcuDesconectada(bool value) =>
+      _applyHydraulicConfig(_hydraulic.setEcuDesconectada(value));
+
   /// [log] en null significa que el módulo no aplicó ningún cambio: no hay
   /// nada que loguear ni que reenviar.
   Future<void> _applyHydraulicConfig(String? log) async {

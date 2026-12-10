@@ -24,7 +24,8 @@ enum HydraulicRunPhase {
 
 /// Foto inmutable del modo Hidráulico BLE para la UI.
 ///
-/// Separa lo que es **configuración** (toma de fuerza, rpm, errorEcu: valores
+/// Separa lo que es **configuración** (toma de fuerza, rpm, errorEcu, ECU
+/// desconectada: valores
 /// que el tester fija y que sobreviven a un cambio de protocolo) de lo que es
 /// **estado de la corrida** (fase, pesos, actuadores), que se descarta al salir
 /// del modo.
@@ -33,6 +34,7 @@ class HydraulicState {
     required this.tomaFuerza,
     required this.tomaFuerzaRpm,
     required this.errorEcu,
+    required this.ecuDesconectada,
     required this.tubo,
     required this.tuboProgress,
     required this.gillo,
@@ -50,6 +52,10 @@ class HydraulicState {
   /// fuerza encendida.
   final int tomaFuerzaRpm;
   final String errorEcu;
+
+  /// El tester está simulando que la balanza se desconectó de la ECU
+  /// (`estBalanza` 6 en el JSON).
+  final bool ecuDesconectada;
 
   /// Estado del tubo (`TubeState`), que es lo que viaja en el JSON.
   final int tubo;
@@ -83,6 +89,7 @@ class HydraulicState {
     tomaFuerza: HydraulicPtoState.off,
     tomaFuerzaRpm: HydraulicPtoRpm.defaultValue,
     errorEcu: '',
+    ecuDesconectada: false,
     tubo: TubeState.cerrado,
     tuboProgress: 0.0,
     gillo: 0,
