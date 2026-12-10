@@ -318,6 +318,33 @@ void main() {
       );
     });
 
+    test('ECU desconectada manda estBalanza 6 y al reconectar vuelve', () {
+      final HydraulicProtocol p = conPeso(1000);
+      final int normal = p.measurement(humidity: 10.0).estBalanza;
+
+      expect(p.setEcuDesconectada(true), isNotNull);
+      expect(p.state.ecuDesconectada, isTrue);
+      expect(
+        p.encodePayload(p.measurement(humidity: 10.0)),
+        contains('"estBalanza":${HydraulicScaleState.ecuDesconectada}'),
+      );
+      expect(p.setEcuDesconectada(true), isNull, reason: 'sin cambio');
+
+      // También durante una descarga, que es la otra rama de measurement().
+      p.applyInicio(inicio('AT+INICIO=500,300,100,1,2'));
+      correrActuadores(p, 6);
+      expect(
+        p.advance(humidity: 10.0).estBalanza,
+        HydraulicScaleState.ecuDesconectada,
+      );
+
+      p.resetRunState();
+      expect(p.state.ecuDesconectada, isTrue, reason: 'es configuración');
+
+      expect(p.setEcuDesconectada(false), isNotNull);
+      expect(p.measurement(humidity: 10.0).estBalanza, normal);
+    });
+
     test('rpm solo con la toma de fuerza encendida', () {
       final HydraulicProtocol p = conPeso(1000);
       p.setTomaFuerzaRpm(800);

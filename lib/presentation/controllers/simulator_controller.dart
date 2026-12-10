@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:test_jaguar/application/dto/simulator_status_dto.dart';
 import 'package:test_jaguar/application/use_cases/send_guardar_event_use_case.dart';
+import 'package:test_jaguar/application/use_cases/set_ecu_desconectada_use_case.dart';
 import 'package:test_jaguar/application/use_cases/set_error_ecu_use_case.dart';
 import 'package:test_jaguar/application/use_cases/set_manual_measurement_use_case.dart';
 import 'package:test_jaguar/application/use_cases/observe_simulator_status_use_case.dart';
@@ -41,6 +42,7 @@ class SimulatorController extends ChangeNotifier {
     required SetTomaFuerzaUseCase setTomaFuerzaUseCase,
     required SetTomaFuerzaRpmUseCase setTomaFuerzaRpmUseCase,
     required SetErrorEcuUseCase setErrorEcuUseCase,
+    required SetEcuDesconectadaUseCase setEcuDesconectadaUseCase,
     required SendGuardarEventUseCase sendGuardarEventUseCase,
     required SetHydraulicPesoUseCase setHydraulicPesoUseCase,
     required SetSt567ScreenUseCase setSt567ScreenUseCase,
@@ -57,6 +59,7 @@ class SimulatorController extends ChangeNotifier {
         _setTomaFuerzaUseCase = setTomaFuerzaUseCase,
         _setTomaFuerzaRpmUseCase = setTomaFuerzaRpmUseCase,
         _setErrorEcuUseCase = setErrorEcuUseCase,
+        _setEcuDesconectadaUseCase = setEcuDesconectadaUseCase,
         _sendGuardarEventUseCase = sendGuardarEventUseCase,
         _setHydraulicPesoUseCase = setHydraulicPesoUseCase,
         _setSt567ScreenUseCase = setSt567ScreenUseCase,
@@ -76,6 +79,7 @@ class SimulatorController extends ChangeNotifier {
   final SetTomaFuerzaUseCase _setTomaFuerzaUseCase;
   final SetTomaFuerzaRpmUseCase _setTomaFuerzaRpmUseCase;
   final SetErrorEcuUseCase _setErrorEcuUseCase;
+  final SetEcuDesconectadaUseCase _setEcuDesconectadaUseCase;
   final SendGuardarEventUseCase _sendGuardarEventUseCase;
   final SetHydraulicPesoUseCase _setHydraulicPesoUseCase;
   final SetSt567ScreenUseCase _setSt567ScreenUseCase;
@@ -112,6 +116,9 @@ class SimulatorController extends ChangeNotifier {
       _setTomaFuerzaRpmUseCase(value);
 
   Future<void> setErrorEcu(String value) => _setErrorEcuUseCase(value);
+
+  Future<void> setEcuDesconectada(bool value) =>
+      _setEcuDesconectadaUseCase(value);
 
   Future<void> sendGuardarEvent() => _sendGuardarEventUseCase();
 
