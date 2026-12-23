@@ -4,7 +4,7 @@
 (`lib/provider/conexion/remoto_common_ble.dart`, `lib/provider/protocolos/st456_coma_parser.dart`,
 `lib/provider/stream_provider_remoto.dart`, `lib/models/**`, `lib/pages/**`, `lib/pages/remoto.dart`) y del historial
 git del proyecto (el proyecto nació como `remoto_st456` con las pantallas `0`–`12`; las de la serie `30`–`60` se agregaron después para el ST567).
-**Fecha:** 14/09/2026 · **Actualizado:** 24/09/2026 (pantallas `35`/`36`, diálogos locales, flujo de detalles, máquina de estados y numeración ST407).
+**Fecha:** 14/09/2026 · **Actualizado:** 24/09/2026 (pantallas `35`/`36`, diálogos locales, flujo de detalles, máquina de estados y numeración ST407) · 23/12/2026 (pantalla `50`, según la documentación del firmware 1.40.14).
 
 > Todo lo que dice este documento sobre **formato de tramas, campos y comandos** sale directamente del código de la app y es exacto.
 > La **secuencia entre pantallas** (qué pantalla responde el indicador a cada comando) la decide el firmware del ST456web, que no está en
@@ -40,9 +40,9 @@ Pantallas que la app usa con el **ST456web**:
 | Listas | `11`, `42` |
 | Entrada de datos | `12` |
 | Detalles | `18` |
-| Diálogos con botones | `14`, `15`, `19`, `35`, `36` |
+| Diálogos con botones | `14`, `15`, `19`, `35`, `36`, `50` |
 | Popups sin botones | `16`, `17`, `20`, `43`, `44`, `45` |
-| Diálogos locales de la tablet (no son pantallas) | menú, descarga manual, SALIR, ACUMULAR, cambiar operario, PIN: ver 7.18 |
+| Diálogos locales de la tablet (no son pantallas) | menú, descarga manual, SALIR, ACUMULAR, cambiar operario, PIN: ver 7.19 |
 
 Notas de alcance:
 
@@ -204,6 +204,7 @@ Comandos definidos en la app pero **no usados** por ninguna pantalla (no hace fa
 | `42` | Cambio de operario (login) | `n,(nombre,password)*n` | esc, start→PIN local→esc |
 | `43` / `44` | Popup operario no encontrado / clave incorrecta | – | (ninguno) |
 | `45` | Popup "Indicador ocupado…" | – | Desconectar (BLE) |
+| `50` | Diálogo "Ingrediente sin peso" (≥ v1.40.14) | – | ROTAR, CARGADO (comandos sin definir; el simulador no los procesa) |
 
 `*` = entero obligatorio.
 
@@ -530,7 +531,22 @@ Sin campos: `35\r\n` (falló) / `36\r\n` (exitosa). Vista: `dialogo_sincronizaci
 
 Botones: OK → `CTR,esc`; ESC → `CTR,esc`. Después del `esc` el indicador debe enviar `0`. Son opcionales en el ST456web: si el firmware no las envía, después de `19,100` se puede mandar `0` directamente.
 
-### 7.18 Diálogos locales de la app (no son pantallas)
+### 7.18 Pantalla `50` – Ingrediente sin peso: ROTAR / CARGADO
+
+Sin campos: `50\r\n`. En el firmware es `_IMPUTAR_PESO_CERO_PU`, desde la versión **1.40.14**. La app `remoto_567_flutter` (rama `RemotoBLE`) todavía no la maneja.
+
+Cuándo aparece: en la carga por receta, al guardar un ingrediente con 0 kg en la balanza, si la opción "CARGADO SIN PESO" del menú de configuración está activada (viene desactivada). El guardado puede venir de la tecla M+, del avance automático o de `CTR,acum`, así que la app puede recibir la `50` justo después de enviar `acum`.
+
+El indicador pregunta qué hacer con el ingrediente:
+
+| Botón | Qué hace el indicador |
+|---|---|
+| ROTAR | Deja el ingrediente pendiente, sin guardar, y pasa al siguiente. |
+| CARGADO | Guarda el ingrediente con 1 kg (o 1 lb) para que el servidor lo tome como cargado y use el objetivo de la receta. |
+
+**En el simulador:** la `50` sólo se alcanza forzándola desde la UI. Cualquier comando que llegue mientras está en la `50` (los de ROTAR y CARGADO, `CTR,esc`…) se registra en el log y no se procesa: la pantalla no cambia hasta que el tester fuerce otra.
+
+### 7.19 Diálogos locales de la app (no son pantallas)
 
 La tablet los abre **sin** que el indicador envíe nada; el simulador sólo ve el comando que sale al confirmar. Mientras están abiertos la app sigue procesando tramas.
 
@@ -695,6 +711,7 @@ Qué responder a cada comando según la pantalla actual. Un comando que no apare
 | `19` | `esc` | `0` (o `35`) |
 | `35` / `36` | `esc` | `0` |
 | `42` | `esc` | pantalla anterior (`0`, `1` o `2`) |
+| `50` | cualquiera (ROTAR, CARGADO, `esc`…) | se registra y no se procesa: sigue en `50` hasta forzar otra pantalla |
 | `16`, `17`, `20`, `43`, `44`, `45` | (no hay comandos) | el simulador sale solo enviando otra pantalla |
 
 ---
@@ -735,4 +752,5 @@ Numeración vigente desde la versión 5.0.4 de la app: `100` principal, `101` ca
 | Función | ST456web |
 |---|---|
 | Popup `45` "indicador ocupado" | ≥ v1.38.5 |
+| Diálogo `50` "ingrediente sin peso" (opción "CARGADO SIN PESO") | ≥ v1.40.14 |
 | Detalles de recetas (`18`) correctos | ≥ v1.40.0 (hasta 1.38.7 el indicador tenía un problema al mostrarlos) |

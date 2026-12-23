@@ -203,7 +203,7 @@ class St456webPayload {
   }
 
   /// Una pantalla con [campos] después del ID; sin campos sirve para los
-  /// popups y los diálogos (`14`, `15`, `35`, `36`…).
+  /// popups y los diálogos (`14`, `15`, `35`, `36`, `50`…).
   static String frame(
     St456webScreen screen, [
     List<Object> campos = const <Object>[],

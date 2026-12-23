@@ -112,6 +112,7 @@ void main() {
       for (final St456webScreen s in <St456webScreen>[
         St456webScreen.descargaPendiente,
         St456webScreen.cargaODescarga,
+        St456webScreen.ingredienteSinPeso,
         St456webScreen.sinOperario,
         St456webScreen.cargaRealizada,
         St456webScreen.sinTrabajos,

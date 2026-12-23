@@ -502,6 +502,30 @@ void main() {
       expect(ind.pantalla, St456webScreen.principal);
     });
 
+    test('la 50 recibe los comandos sin procesarlos ni cerrarse sola', () {
+      final _Indicador ind = _Indicador();
+      ind.protocolo.goTo(St456webScreen.ingredienteSinPeso);
+      expect(ind.trama, '50\r\n');
+
+      for (final String comando in <String>[
+        'CTR,boton1',
+        'CTR,boton2',
+        'CTR,esc',
+        'CTR,acum,Dario',
+      ]) {
+        expect(ind.app(comando), contains('no se procesa'), reason: comando);
+        expect(ind.pantalla, St456webScreen.ingredienteSinPeso,
+            reason: comando);
+      }
+      ind.ticks(St456webProtocol.ticksPopup * 3);
+      expect(ind.trama, '50\r\n');
+      expect(ind.estado.totalCargado, 0);
+
+      ind.protocolo.goTo(St456webScreen.principal);
+      ind.app('CTR,elegirReceta');
+      expect(ind.pantalla, St456webScreen.elegirReceta);
+    });
+
     test('la 12 forzada carga la receta vigente y su ESC va a la principal',
         () {
       final _Indicador ind = _Indicador();
