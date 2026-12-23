@@ -15,8 +15,8 @@ import 'package:test_jaguar/protocols/st456web/st456web_state.dart';
 ///
 /// Comparte con el ST407 y el ST567 el perfil GATT (ABF3, notify en ABF5,
 /// write en ABF4) y la cabecera binaria de 5 bytes. Las pantallas son las
-/// originales del remoto (`0`-`20`, `35`, `36`, `42`-`45`), cada una con sus
-/// propios campos.
+/// originales del remoto (`0`-`20`, `35`, `36`, `42`-`45`) y la `50` del
+/// firmware 1.40.14, cada una con sus propios campos.
 ///
 /// El simulador hace de indicador: guarda en qué pantalla está, responde a
 /// los `CTR,<comando>` de la app con la pantalla que sigue (la máquina de
@@ -297,6 +297,13 @@ class St456webProtocol implements SimulatorProtocol {
   /// no corresponde a la pantalla vigente no cambia nada, pero se loguea
   /// igual: es justamente lo que el tester necesita ver.
   String apply(CtrCommand command) {
+    if (_screen == St456webScreen.ingredienteSinPeso) {
+      // La 50 se recibe (ROTAR, CARGADO, lo que mande la app) pero no se
+      // procesa: el indicador sigue en el diálogo hasta que el tester fuerce
+      // otra pantalla desde la UI.
+      return '${command.texto} en la pantalla ${_screen.label}: '
+          'se recibe y no se procesa';
+    }
     final String? log = switch (command.nombre.toLowerCase()) {
       'sync' => _sync(),
       'levellock' => _enPrincipal(
@@ -856,6 +863,7 @@ class St456webProtocol implements SimulatorProtocol {
         return St456webPayload.operarios(catalog.operarios);
       case St456webScreen.descargaPendiente:
       case St456webScreen.cargaODescarga:
+      case St456webScreen.ingredienteSinPeso:
       case St456webScreen.sinOperario:
       case St456webScreen.cargaRealizada:
       case St456webScreen.sinTrabajos:

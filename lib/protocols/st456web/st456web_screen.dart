@@ -27,7 +27,11 @@ enum St456webScreen {
   cambioOperario(42, 'Cambio de operario'),
   operarioNoEncontrado(43, 'Popup: operario no encontrado'),
   claveIncorrecta(44, 'Popup: clave incorrecta'),
-  indicadorOcupado(45, 'Popup: indicador ocupado');
+  indicadorOcupado(45, 'Popup: indicador ocupado'),
+
+  /// ST456web ≥ 1.40.14: ingrediente guardado con 0 kg y la opción "CARGADO
+  /// SIN PESO" activa. Botones ROTAR y CARGADO; el simulador no los procesa.
+  ingredienteSinPeso(50, 'Diálogo: ingrediente sin peso');
 
   const St456webScreen(this.code, this.name);
 
@@ -65,6 +69,7 @@ enum St456webScreen {
     sincronizacionExitosa,
     descargaPendiente,
     cargaODescarga,
+    ingredienteSinPeso,
     sinOperario,
     cargaRealizada,
     sinTrabajos,
